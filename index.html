@@ -34,592 +34,469 @@
   })();
 </script>
 
-<link href="https://fonts.cdnfonts.com/css/geist-sans" rel="stylesheet" />
 
-<script src="https://cdn.tailwindcss.com"></script>
-<script>
-  tailwind.config = {
-    darkMode: 'class',
-    theme: {
-      extend: {
-        fontFamily: {
-          sans: ['Geist', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        },
-        colors: {
-          surface: {
-            DEFAULT: 'var(--surface)',
-            low: 'var(--surface-low)',
-            container: 'var(--surface-container)',
-            high: 'var(--surface-container-high)',
-          },
-          onsurface: { DEFAULT: 'var(--text)', variant: 'var(--text-variant)' },
-          primary: { DEFAULT: 'var(--primary)' },
-          onprimary: { DEFAULT: 'var(--on-primary)' },
-          expense: { DEFAULT: 'var(--expense)' },
-          partner: { DEFAULT: 'var(--partner)' },
-        },
-        borderRadius: {
-          DEFAULT: '0.5rem',
-          md: '0.75rem',
-          lg: '1rem',
-          xl: '1.5rem',
-        },
-      },
-    },
-  };
-</script>
+<meta name="theme-color" content="#fafaf9" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#0a0a0b" media="(prefers-color-scheme: dark)" />
 
-<style>
-  /* Mesmos tokens do app (lib/core/theme). Uma cor de destaque: o verde. */
-  :root {
-    --page-bg: #ffffff;
-    --surface: #ffffff;
-    --surface-low: #f8fafc;
-    --surface-container: #f1f3f5;
-    --surface-container-high: #e9ecef;
-    --text: #1a1a1a;
-    --text-variant: #5f6b76;
-    --border: #e5e7eb;
-    --primary: #047857;
-    --on-primary: #ffffff;
-    --primary-soft: rgba(4,120,87,0.10);
-    --expense: #dc2626;
-    --expense-soft: rgba(220,38,38,0.10);
-    --partner: #1d4ed8;
-    --partner-soft: rgba(29,78,216,0.10);
-    --nav: rgba(255,255,255,0.85);
-  }
-  :root.dark {
-    --page-bg: #131313;
-    --surface: #131313;
-    --surface-low: #1c1b1b;
-    --surface-container: #201f1f;
-    --surface-container-high: #2a2a2a;
-    --text: #e5e2e1;
-    --text-variant: #bbcabf;
-    --border: rgba(255,255,255,0.08);
-    --primary: #4edea3;
-    --on-primary: #003824;
-    --primary-soft: rgba(78,222,163,0.12);
-    --expense: #fca5a5;
-    --expense-soft: rgba(252,165,165,0.12);
-    --partner: #93c5fd;
-    --partner-soft: rgba(147,197,253,0.14);
-    --nav: rgba(19,19,19,0.85);
-  }
-  body { background-color: var(--page-bg); color: var(--text); }
-  .bordered { border: 1px solid var(--border); }
-  .border-line { border-color: var(--border); }
-  .bg-primary-soft { background-color: var(--primary-soft); }
-  .bg-expense-soft { background-color: var(--expense-soft); }
-  .bg-partner-soft { background-color: var(--partner-soft); }
-  .nav-bg { background-color: var(--nav); backdrop-filter: blur(12px); }
-  details > summary { list-style: none; }
-  details > summary::-webkit-details-marker { display: none; }
-  details summary .chev { transition: transform 0.2s ease; }
-  details[open] summary .chev { transform: rotate(180deg); }
-
-  /* Vídeo da demo */
-  .reel-frame { position: relative; overflow: hidden; border-radius: 24px; border: 1px solid var(--border); background: #131313; }
-  .reel-frame video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
-  .reel-frame.tall video { aspect-ratio: 9 / 16; }
-  .reel-sound { position: absolute; right: 16px; bottom: 16px; z-index: 2; display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; color: #e5e2e1; background: rgba(19,19,19,.7); border: 1px solid rgba(255,255,255,.12); cursor: pointer; }
-
-  /* Entrada suave ao rolar (só fade; sem efeito se o usuário pede menos movimento) */
-  html.js .reveal { opacity: 0; transform: translateY(12px); transition: opacity .6s ease, transform .6s ease; }
-  html.js .reveal.in { opacity: 1; transform: none; }
-
-  /* Cenas animadas dos mockups. O estado final é o do HTML; o main.js reinicia e anima. */
-  .fold { display: grid; grid-template-rows: 1fr; opacity: 1; transition: grid-template-rows .45s cubic-bezier(.2,.8,.2,1), opacity .35s ease, margin .45s ease; }
-  .fold > * { overflow: hidden; min-height: 0; }
-  .fold.off { grid-template-rows: 0fr; opacity: 0; margin-top: 0 !important; }
-  .soft { transition: opacity .35s ease, transform .35s ease; }
-  .soft.off { opacity: 0; transform: translateY(4px); }
-  .chip { transition: background-color .2s ease, color .2s ease, border-color .2s ease; }
-  .chip.on { background-color: var(--primary); color: var(--on-primary); border-color: var(--primary); }
-  .press { transition: transform .15s ease, opacity .2s ease; }
-  .press.down { transform: scale(.96); }
-  .press.idle { opacity: .45; }
-  .caret { display: inline-block; width: 2px; height: .9em; margin-left: 3px; vertical-align: -0.08em; background: var(--primary); opacity: 0; }
-  .typing .caret { animation: blink 1s steps(1) infinite; opacity: 1; }
-  @keyframes blink { 50% { opacity: 0; } }
-  .bar { height: 4px; border-radius: 999px; background: var(--surface-container-high); overflow: hidden; }
-  .bar > i { display: block; height: 100%; width: 100%; background: var(--primary); transform-origin: left; transition: transform 1.4s cubic-bezier(.4,0,.2,1); }
-  .bar.off > i { transform: scaleX(0); transition: none; }
-  .flash { animation: flash 1.2s ease; }
-  @keyframes flash { 0% { background-color: var(--partner-soft); } 100% { background-color: transparent; } }
-
-  @media (prefers-reduced-motion: reduce) {
-    html.js .reveal { opacity: 1; transform: none; transition: none; }
-    details summary .chev { transition: none; }
-  }
-</style>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="assets/css/site.css" />
 </head>
-<body class="text-onsurface font-sans antialiased">
+<body>
 
-<a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:bg-primary focus:text-onprimary focus:px-4 focus:py-2 focus:rounded-md">Ir para o conteúdo</a>
+<a href="#main" class="skip">Ir para o conteúdo</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M3 20.5v-17c0-.6.32-1.15.83-1.44l10.36 9.44-10.36 9.44A1.63 1.63 0 0 1 3 20.5zM14.87 12l2.51-2.28 3.31 1.91c.85.49.85 1.66 0 2.15l-3.31 1.91L14.87 12zM4.7 1.7l9.4 8.55 2.35-2.14L6.05 1.02c-.35-.2-.86-.13-1.35.68zm0 20.6c.49.81 1 .88 1.35.68l10.4-7.09-2.35-2.14L4.7 22.3z"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H18v3"/><rect x="3" y="7.5" width="18" height="12" rx="2.5"/><path d="M16.5 13.5h1.5"/></g></symbol>
+  <symbol id="i-card" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h3"/></g></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".9" fill="currentColor"/></g></symbol>
+  <symbol id="i-repeat" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11V9.5A3.5 3.5 0 0 1 7.5 6H19l-3-3M20 13v1.5a3.5 3.5 0 0 1-3.5 3.5H5l3 3"/></g></symbol>
+  <symbol id="i-offline" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.8 16a4.8 4.8 0 0 1 6.4 0"/><circle cx="12" cy="19.2" r=".9" fill="currentColor"/></g></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15L6 16z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></g></symbol>
+</svg>
 
 <!-- NAV -->
-<header class="fixed top-0 inset-x-0 z-40 nav-bg border-b border-line">
-  <nav class="mx-auto max-w-6xl px-4 sm:px-6 h-16 flex items-center justify-between">
-    <a href="#main" class="flex items-center gap-2 font-bold text-lg tracking-tight text-onsurface">
-      <img src="icon.png" alt="Ícone do Adoo" width="32" height="32" class="w-8 h-8 rounded-md" />
-      Adoo
-    </a>
-    <div class="hidden md:flex items-center gap-8 text-sm font-medium text-onsurface-variant">
-      <a href="#por-que-anotar" class="hover:text-primary transition-colors">Por que anotar</a>
-      <a href="#casais" class="hover:text-primary transition-colors">Para casais</a>
-      <a href="#planos" class="hover:text-primary transition-colors">Planos</a>
-      <a href="#faq" class="hover:text-primary transition-colors">Dúvidas</a>
-    </div>
-    <div class="flex items-center gap-3">
-      <button id="theme-toggle" aria-label="Alternar tema" class="flex w-9 h-9 items-center justify-center rounded-md bordered text-onsurface-variant hover:text-primary transition-colors">
-        <svg id="icon-sun" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.36 6.36l-.7-.7M6.34 6.34l-.7-.7m12.02 0l-.7.7M6.34 17.66l-.7.7M12 8a4 4 0 100 8 4 4 0 000-8z"/></svg>
-        <svg id="icon-moon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 1020.354 15.354z"/></svg>
+<header class="nav">
+  <div class="nav-in">
+    <a href="#main" class="brand"><img src="icon.png" alt="" width="26" height="26" />Adoo</a>
+    <nav class="nav-links" aria-label="Seções">
+      <a href="#anotar">Anotar</a>
+      <a href="#automatico">Automático</a>
+      <a href="#casais">Para casais</a>
+      <a href="#planos">Planos</a>
+      <a href="#faq">Dúvidas</a>
+    </nav>
+    <div class="nav-act">
+      <button id="theme-toggle" class="icon-btn" aria-label="Alternar tema">
+        <svg id="icon-sun" hidden fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path stroke-linecap="round" d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
+        <svg id="icon-moon" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linejoin="round" d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
       </button>
-      <a href="#download" class="hidden sm:inline-flex items-center rounded-md bg-primary text-onprimary text-sm font-semibold px-4 py-2 hover:opacity-90 transition-opacity">Baixar o app</a>
+      <a href="#comecar" class="btn btn-primary btn-sm">Baixar o app</a>
     </div>
-  </nav>
+  </div>
 </header>
 
 <main id="main">
+<div class="rail">
 
   <!-- HERO -->
-  <section id="hero" class="pt-32 pb-20 sm:pt-40 sm:pb-28 px-4 sm:px-6">
-    <div class="mx-auto max-w-6xl grid lg:grid-cols-2 gap-14 items-center">
-      <div>
-        <p class="text-sm font-semibold text-primary">Simples · A dois · Sem complicação</p>
-        <h1 class="mt-4 text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.05] tracking-tight text-onsurface">
-          Cada gasto anotado é um gasto pensado.
-        </h1>
-        <p class="mt-6 text-lg text-onsurface-variant max-w-lg leading-relaxed">
-          O Adoo é o jeito mais simples de anotar seus gastos e entender para onde vai o seu dinheiro. Sozinho ou com quem divide a vida com você.
-        </p>
-        <div class="mt-8 flex flex-wrap items-center gap-3">
-          <a href="https://play.google.com/store/apps/details?id=br.com.jung.gestorfinanceiro" class="inline-flex items-center justify-center rounded-lg bg-primary text-onprimary font-semibold px-6 py-3.5 text-base hover:opacity-90 transition-opacity">
-            Baixar grátis
-          </a>
-          <a href="#demo" class="inline-flex items-center justify-center gap-2 rounded-lg bordered text-onsurface font-semibold px-6 py-3.5 text-base hover:text-primary transition-colors">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l11.1-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14z"/></svg>
-            Ver o app
-          </a>
-        </div>
+  <section class="hero pad" style="padding-bottom:0">
+    <div class="hero-copy">
+      <p class="eyebrow"><b>Adoo</b> / finanças pessoais, sozinho ou a dois</p>
+      <h1 class="display">Cada gasto anotado é um gasto pensado.</h1>
+      <p class="lead">O jeito mais simples de anotar seus gastos e entender para onde vai o dinheiro. Você anota em segundos, e o que dá para automatizar, o Adoo automatiza.</p>
+      <div class="hero-cta">
+        <a href="https://play.google.com/store/apps/details?id=br.com.jung.gestorfinanceiro" class="btn btn-primary">
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-play"/></svg>
+          Baixar grátis no Google Play
+        </a>
+        <a href="#demo" class="btn btn-ghost">Ver o app em 30 segundos</a>
       </div>
-
-      <!-- Mockup: anotar um gasto -->
-      <div id="scene-entry" class="mx-auto w-full max-w-sm" aria-hidden="true">
-        <div class="rounded-xl bordered bg-surface p-6">
-          <p class="text-sm text-onsurface-variant">Novo gasto</p>
-          <p class="mt-2 text-4xl font-bold tracking-tight tabular-nums text-onsurface"><span data-el="value">R$ 32,90</span><span class="caret"></span></p>
-          <div class="mt-5 flex flex-wrap gap-2 text-sm">
-            <span data-el="chip" class="chip on rounded-full bordered px-3 py-1.5 font-medium text-onsurface-variant">Mercado</span>
-            <span class="chip rounded-full bordered px-3 py-1.5 text-onsurface-variant">Transporte</span>
-            <span class="chip rounded-full bordered px-3 py-1.5 text-onsurface-variant">Lazer</span>
-            <span class="chip rounded-full bordered px-3 py-1.5 text-onsurface-variant">Casa</span>
-          </div>
-          <div class="mt-5 flex items-center justify-between rounded-md bg-surface-container px-4 py-3 text-sm">
-            <span class="text-onsurface-variant">Conta</span>
-            <span class="font-medium text-onsurface">Nubank</span>
-          </div>
-          <div data-el="save" class="press mt-5 rounded-lg bg-primary text-onprimary text-center font-semibold py-3">Salvar</div>
-          <div data-el="toast" class="soft mt-4">
-            <div><p class="flex items-center justify-center gap-2 text-sm font-medium text-primary">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-              Gasto anotado em 4 segundos
-            </p></div>
-          </div>
-        </div>
-        <div class="mt-4 rounded-xl bordered bg-surface p-5 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <p class="text-sm text-onsurface-variant">Gastos em outubro</p>
-            <p data-el="total" data-from="1842.30" data-to="1875.20" class="mt-1 text-xl font-bold tabular-nums whitespace-nowrap text-onsurface">R$ 1.875,20</p>
-          </div>
-          <span class="rounded-full bg-primary-soft text-primary text-xs font-semibold px-3 py-1 whitespace-nowrap">12% a menos que setembro</span>
-        </div>
-      </div>
+      <p class="hero-meta mono faint"><span>Android</span><span>Grátis para começar</span><span>Pro R$ 14,99/mês</span></p>
     </div>
-  </section>
 
-  <!-- POR QUE ANOTAR -->
-  <section id="por-que-anotar" class="py-20 sm:py-24 px-4 sm:px-6 bg-surface-low border-y border-line">
-    <div class="mx-auto max-w-6xl">
-      <div class="max-w-2xl reveal">
-        <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-onsurface">Por que anotar na mão?</h2>
-        <p class="mt-4 text-lg text-onsurface-variant leading-relaxed">Anotar leva segundos e faz você perceber cada gasto na hora em que ele acontece.</p>
-      </div>
-      <div class="mt-12 grid md:grid-cols-3 gap-6">
-        <div class="reveal rounded-xl bordered bg-surface p-6">
-          <div class="w-10 h-10 rounded-md bg-primary-soft flex items-center justify-center text-primary mb-4">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
-          </div>
-          <h3 class="text-lg font-semibold text-onsurface">Você percebe na hora</h3>
-          <p class="mt-2 text-onsurface-variant leading-relaxed">Digitar o valor é um segundo de pausa. É nele que você decide se aquele gasto valia a pena.</p>
-        </div>
-        <div class="reveal rounded-xl bordered bg-surface p-6">
-          <div class="w-10 h-10 rounded-md bg-primary-soft flex items-center justify-center text-primary mb-4">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-          </div>
-          <h3 class="text-lg font-semibold text-onsurface">Leva poucos segundos</h3>
-          <p class="mt-2 text-onsurface-variant leading-relaxed">Valor, categoria, salvar. Sem formulário comprido e sem tela cheia de opções.</p>
-        </div>
-        <div class="reveal rounded-xl bordered bg-surface p-6">
-          <div class="w-10 h-10 rounded-md bg-primary-soft flex items-center justify-center text-primary mb-4">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
-          </div>
-          <h3 class="text-lg font-semibold text-onsurface">Sem surpresa no fim do mês</h3>
-          <p class="mt-2 text-onsurface-variant leading-relaxed">O Adoo mostra se você está gastando mais que no mês passado antes de a fatura chegar.</p>
-        </div>
-      </div>
-      <div class="reveal mt-6 rounded-xl bordered bg-surface p-6 sm:p-8 grid md:grid-cols-[auto_1fr_20rem] md:items-center gap-6">
-        <div class="w-10 h-10 flex-shrink-0 rounded-md bg-primary-soft flex items-center justify-center text-primary">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
-        </div>
-        <div class="flex-1">
-          <h3 class="text-lg font-semibold text-onsurface">Não precisa ser tudo na mão.</h3>
-          <p class="mt-2 text-onsurface-variant leading-relaxed">No Adoo Pro, o app entende as notificações de compra do seu banco e já prepara o lançamento. Você também pode importar seus extratos em CSV. Em qualquer caso, você confere antes de salvar e continua sabendo de cada gasto.</p>
-        </div>
+    <!-- Placa com o produto -->
+    <div class="plate" aria-hidden="true">
+      <div class="plate-grid">
 
-        <!-- Mockup: notificação vira lançamento; CSV importado -->
-        <div id="scene-auto" class="text-sm min-h-[15rem]" aria-hidden="true">
-          <div data-el="notif" class="fold">
-            <div><div class="rounded-lg bordered bg-surface-low p-3">
-              <div class="flex items-center justify-between text-xs text-onsurface-variant"><span class="font-semibold text-onsurface">Seu banco</span><span>agora</span></div>
-              <p class="mt-1 text-onsurface">Compra aprovada: R$ 54,90 em Padaria Central</p>
-            </div></div>
-          </div>
-          <div data-el="draft" class="fold mt-2">
-            <div><div class="rounded-lg border border-[var(--primary)] bg-surface p-3 flex items-center justify-between gap-3">
-              <div>
-                <p class="font-medium text-onsurface">Padaria Central</p>
-                <p class="text-xs text-onsurface-variant">Alimentação · R$ 54,90</p>
-              </div>
-              <span data-el="confirm" class="press rounded-md bg-primary text-onprimary text-xs font-semibold px-3 py-1.5 whitespace-nowrap">✓ Salvo</span>
-            </div></div>
-          </div>
-          <div data-el="csv" class="fold mt-2">
-            <div><div class="rounded-lg bordered bg-surface-low p-3">
-              <div class="flex items-center justify-between gap-3">
-                <span class="font-medium text-onsurface">extrato-setembro.csv</span>
-                <span data-el="csvtxt" class="text-xs text-primary font-semibold whitespace-nowrap">38 lançamentos</span>
-              </div>
-              <div data-el="csvbar" class="bar mt-2"><i></i></div>
-            </div></div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- CASAIS -->
-  <section id="casais" class="py-20 sm:py-24 px-4 sm:px-6">
-    <div class="mx-auto max-w-6xl grid lg:grid-cols-2 gap-14 items-center">
-      <div class="reveal">
-        <p class="text-sm font-semibold text-partner">Conta conjunta</p>
-        <h2 class="mt-3 text-3xl sm:text-4xl font-bold tracking-tight text-onsurface">O dinheiro do casal, num lugar só.</h2>
-        <p class="mt-4 text-lg text-onsurface-variant leading-relaxed">Vincule sua conta à do seu par e os dois veem os mesmos gastos, contas e orçamentos. Sem planilha e sem "quanto foi aquilo mesmo?".</p>
-        <ul class="mt-8 space-y-4">
-          <li class="flex items-start gap-3">
-            <svg class="w-5 h-5 text-primary mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-            <span class="text-onsurface-variant"><strong class="text-onsurface font-medium">Vincule em segundos</strong> com um código ou QR.</span>
-          </li>
-          <li class="flex items-start gap-3">
-            <svg class="w-5 h-5 text-primary mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-            <span class="text-onsurface-variant"><strong class="text-onsurface font-medium">Cada um anota do seu celular</strong> e tudo aparece para os dois.</span>
-          </li>
-          <li class="flex items-start gap-3">
-            <svg class="w-5 h-5 text-primary mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-            <span class="text-onsurface-variant"><strong class="text-onsurface font-medium">Algo estranho? Sinalize</strong> o lançamento com uma mensagem e resolvam juntos.</span>
-          </li>
-          <li class="flex items-start gap-3">
-            <svg class="w-5 h-5 text-primary mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-            <span class="text-onsurface-variant"><strong class="text-onsurface font-medium">Desvincule quando quiser.</strong></span>
-          </li>
-        </ul>
-      </div>
-
-      <!-- Mockup: conta do casal -->
-      <div id="scene-couple" class="reveal mx-auto w-full max-w-sm min-h-[30rem]" aria-hidden="true">
-        <div class="rounded-xl bordered bg-surface p-6">
-          <div class="flex items-center justify-between">
-            <div class="flex -space-x-2">
-              <span class="w-9 h-9 rounded-full bg-primary text-onprimary flex items-center justify-center text-sm font-bold ring-2 ring-[var(--surface)]">V</span>
-              <span class="w-9 h-9 rounded-full bg-partner text-[var(--surface)] flex items-center justify-center text-sm font-bold ring-2 ring-[var(--surface)]">A</span>
+        <div class="plate-side left">
+          <div class="card card-pad">
+            <div class="row" style="padding-top:0">
+              <span class="mono dim">outubro</span>
+              <span class="pill accent">12% a menos</span>
             </div>
-            <span class="text-sm text-onsurface-variant">Você e Ana</span>
+            <p class="small muted" style="margin-top:10px">Gastos do mês</p>
+            <p class="num" style="font-size:26px;font-weight:600;letter-spacing:-.02em">R$ 1.875,20</p>
+            <div style="display:grid;gap:12px;margin-top:18px" class="small">
+              <div><div class="row" style="padding:0 0 6px"><span>Mercado</span><span class="num muted">R$ 642,10</span></div><div class="meter"><i style="width:72%"></i></div></div>
+              <div><div class="row" style="padding:0 0 6px"><span>Casa</span><span class="num muted">R$ 488,00</span></div><div class="meter"><i style="width:55%"></i></div></div>
+              <div><div class="row" style="padding:0 0 6px"><span>Lazer</span><span class="num muted">R$ 301,40</span></div><div class="meter warn"><i style="width:94%"></i></div></div>
+            </div>
           </div>
-          <p class="mt-5 text-sm text-onsurface-variant">Gastos da casa em outubro</p>
-          <p data-el="total" data-from="3214.50" data-to="3238.00" class="mt-1 text-3xl font-bold tracking-tight tabular-nums text-onsurface">R$ 3.238,00</p>
-          <div class="mt-6 divide-y divide-[var(--border)] text-sm">
-            <div data-el="newrow" class="fold">
-              <div><div data-el="newrow-inner" class="flex items-center justify-between py-3 -mx-2 px-2 rounded-md">
-                <div class="flex items-center gap-3">
-                  <span class="w-7 h-7 rounded-full bg-partner-soft text-partner flex items-center justify-center text-xs font-bold">A</span>
-                  <span class="text-onsurface">Padaria</span>
-                  <span class="text-xs font-medium text-partner">Ana anotou agora</span>
-                </div>
-                <span class="tabular-nums text-onsurface">R$ 23,50</span>
+        </div>
+
+        <!-- Cena: anotar um gasto -->
+        <div id="scene-entry">
+          <div class="card">
+            <div class="app-head"><span class="dots"><i></i><i></i><i></i></span><span class="mono dim">novo gasto</span></div>
+            <div class="card-pad">
+              <p class="big-value num"><span data-el="value">R$ 32,90</span><span class="caret"></span></p>
+              <div class="chips" style="margin-top:18px">
+                <span data-el="chip" class="chip on">Mercado</span>
+                <span class="chip">Transporte</span>
+                <span class="chip">Lazer</span>
+                <span class="chip">Casa</span>
+              </div>
+              <div class="field" style="margin-top:16px"><span class="muted">Conta</span><span>Conta corrente</span></div>
+              <div class="field" style="margin-top:8px"><span class="muted">Data</span><span>Hoje</span></div>
+              <div data-el="save" class="press save" style="margin-top:16px">Salvar</div>
+              <div data-el="toast" class="soft" style="margin-top:14px"><p class="ok"><svg aria-hidden="true"><use href="#i-check"/></svg>anotado em 4 s</p></div>
+            </div>
+          </div>
+          <div class="card card-pad" style="margin-top:12px;display:flex;justify-content:space-between;align-items:center;gap:12px">
+            <span class="small muted">Total de outubro</span>
+            <span data-el="total" data-from="1842.30" data-to="1875.20" class="num" style="font-weight:600">R$ 1.875,20</span>
+          </div>
+        </div>
+
+        <div class="plate-side right">
+          <div class="card card-pad">
+            <div class="row" style="padding-top:0"><span class="mono dim">a confirmar</span><span class="dot accent live"></span></div>
+            <div class="rows small" style="margin-top:6px">
+              <div class="row"><span>Padaria Central</span><span class="num">R$ 54,90</span></div>
+              <div class="row"><span>Posto Avenida</span><span class="num">R$ 180,00</span></div>
+            </div>
+            <p class="mono dim" style="margin-top:8px">vindos das notificações</p>
+          </div>
+          <div class="card card-pad">
+            <div class="row" style="padding-top:0">
+              <span class="who"><span class="avatar solid me">V</span><span class="avatar solid partner" style="margin-left:-12px">A</span></span>
+              <span class="mono dim">contas da casa</span>
+            </div>
+            <p class="num" style="margin-top:10px;font-size:22px;font-weight:600;letter-spacing:-.02em">R$ 3.238,00</p>
+            <p class="small muted" style="margin-top:2px"><span class="num">Você R$ 1.702</span> · <span class="num">Ana R$ 1.536</span></p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- FUNCIONA COM -->
+  <section class="band pad-sm" style="margin-top:clamp(48px,6vw,72px)">
+    <div class="strip">
+      <p class="body">Anote qualquer forma de pagamento, de qualquer banco.</p>
+      <div class="tags">
+        <span class="tag">Pix</span><span class="tag">Débito</span><span class="tag">Crédito</span><span class="tag">Dinheiro</span><span class="tag">Boleto</span><span class="tag">Parcelado</span><span class="tag">Recorrente</span><span class="tag">CSV</span><span class="tag">OFX</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- O PROBLEMA -->
+  <section class="band pad">
+    <div class="split">
+      <div class="reveal">
+        <p class="eyebrow"><b>00</b> / o problema</p>
+        <h2 class="h2" style="margin-top:18px">O dinheiro não some. Ele vai embora sem você ver.</h2>
+        <p class="lead" style="margin-top:18px">Cartão por aproximação, Pix em dois toques, assinatura que renova sozinha. Pagar ficou tão fácil que ninguém mais percebe quando paga.</p>
+      </div>
+      <div class="stack reveal" aria-hidden="true">
+        <div class="term">
+          <div class="term-bar"><span>fatura-outubro</span><span>dia 10</span></div>
+          <div class="term-body"><span class="p">total</span> <span class="bad">R$ 2.384,10</span><br/><span class="p">você esperava</span> <span class="hl">uns R$ 1.500</span><br/><span class="p">reação</span> <span class="hl">“onde foi isso tudo?”</span></div>
+        </div>
+        <div class="term">
+          <div class="term-bar"><span>planilha-financas-v3-FINAL.xlsx</span><span>abandonada</span></div>
+          <div class="term-body"><span class="p">última edição</span> <span class="hl">há 3 meses</span><br/><span class="p">linhas vazias</span> <span class="bad">87</span></div>
+        </div>
+        <div class="term">
+          <div class="term-bar"><span>conversa do casal</span><span>21:47</span></div>
+          <div class="term-body"><span class="hl">“quem pagou o mercado?”</span><br/><span class="hl">“foi no seu cartão ou no meu?”</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 01 ANOTAR -->
+  <section id="anotar" class="band pad">
+    <div class="split">
+      <div class="reveal">
+        <p class="eyebrow"><b>01</b> / anotar</p>
+        <h2 class="h2" style="margin-top:18px">Anotar leva segundos. E é aí que você percebe.</h2>
+        <p class="lead" style="margin-top:18px">Digitar o valor é uma pausa curta. É nela que você decide se aquele gasto valia a pena.</p>
+      </div>
+      <ol class="points reveal" style="margin-top:0">
+        <li class="point"><span class="n">01</span><div><h3 class="h3">Valor, categoria, salvar</h3><p>Sem formulário comprido. O botão de anotar está sempre a um toque.</p></div></li>
+        <li class="point"><span class="n">02</span><div><h3 class="h3">Você vê o mês na hora</h3><p>O total sobe no mesmo instante, e o Adoo avisa se você está gastando mais que no mês passado.</p></div></li>
+        <li class="point"><span class="n">03</span><div><h3 class="h3">Nada é surpresa no fim do mês</h3><p>A fatura do cartão é montada a partir do que você anotou. Você sabe o valor antes de ela fechar.</p></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 02 AUTOMÁTICO -->
+  <section id="automatico" class="band pad">
+    <div class="split rev">
+      <div class="reveal">
+        <p class="eyebrow"><b>02</b> / automático</p>
+        <h2 class="h2" style="margin-top:18px">Nem tudo precisa ser na mão.</h2>
+        <p class="lead" style="margin-top:18px">No Adoo Pro, o app lê as notificações de compra do seu banco e já prepara o lançamento. Extrato antigo? Importe o CSV ou OFX. Você confere antes de salvar e continua sabendo de cada gasto.</p>
+        <p style="margin-top:24px"><a href="#planos" class="link-arrow">Ver o que vem no Pro <span>→</span></a></p>
+      </div>
+
+      <!-- Cena: notificação vira lançamento; CSV importado -->
+      <div class="plate reveal" style="margin-top:0" aria-hidden="true">
+        <div id="scene-auto" class="small" style="max-width:420px;margin:0 auto;min-height:17rem">
+          <div data-el="notif" class="fold">
+            <div><div class="card card-pad" style="padding:14px 16px">
+              <div class="row" style="padding:0"><span class="mono dim">seu banco · notificação</span><span class="mono dim">agora</span></div>
+              <p style="margin-top:6px">Compra aprovada: R$ 54,90 em Padaria Central</p>
+            </div></div>
+          </div>
+          <div data-el="draft" class="fold" style="margin-top:10px">
+            <div><div class="card card-pad" style="padding:14px 16px;border-color:var(--accent-line)">
+              <div class="row" style="padding:0">
+                <div><p style="font-weight:500">Padaria Central</p><p class="muted" style="font-size:13px">Alimentação · <span class="num">R$ 54,90</span></p></div>
+                <span data-el="confirm" class="press btn btn-accent btn-sm" style="height:30px">✓ Salvo</span>
+              </div>
+            </div></div>
+          </div>
+          <div data-el="csv" class="fold" style="margin-top:10px">
+            <div><div class="card card-pad" style="padding:14px 16px">
+              <div class="row" style="padding:0"><span class="mono">extrato-setembro.csv</span><span data-el="csvtxt" class="mono" style="color:var(--accent)">38 lançamentos</span></div>
+              <div data-el="csvbar" class="bar" style="margin-top:10px"><i></i></div>
+            </div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 A DOIS -->
+  <section id="casais" class="band pad">
+    <div class="split">
+      <div class="reveal">
+        <p class="eyebrow partner"><b>03</b> / a dois</p>
+        <h2 class="h2" style="margin-top:18px">O dinheiro do casal, num lugar só.</h2>
+        <p class="lead" style="margin-top:18px">Vincule sua conta à do seu par. Cada um anota do próprio celular e os dois veem os mesmos gastos, contas e orçamentos. Sem planilha e sem “quanto foi aquilo mesmo?”.</p>
+        <ol class="points">
+          <li class="point partner"><span class="n">a</span><div><h3 class="h3">Vincule com um código ou QR</h3></div></li>
+          <li class="point partner"><span class="n">b</span><div><h3 class="h3">Dê um nome para a conta de vocês</h3><p>“Contas da casa”, “Nós dois”, do jeito que vocês chamam.</p></div></li>
+          <li class="point partner"><span class="n">c</span><div><h3 class="h3">Algo estranho? Sinalize o lançamento</h3><p>Uma mensagem no próprio gasto, e vocês resolvem juntos.</p></div></li>
+        </ol>
+      </div>
+
+      <!-- Cena: conta do casal -->
+      <div class="plate reveal" style="margin-top:0" aria-hidden="true">
+        <div id="scene-couple" class="card" style="max-width:400px;margin:0 auto;min-height:27rem">
+          <div class="app-head">
+            <span class="who" style="display:inline-flex;align-items:center"><span class="avatar solid me">V</span><span class="avatar solid partner" style="margin-left:-6px;box-shadow:0 0 0 2px var(--surface)">A</span></span>
+            <span class="mono dim">contas da casa</span>
+          </div>
+          <div class="card-pad">
+            <p class="small muted">Gastos da casa em outubro</p>
+            <p data-el="total" data-from="3214.50" data-to="3238.00" class="num" style="font-size:32px;font-weight:600;letter-spacing:-.03em">R$ 3.238,00</p>
+            <div class="rows" style="margin-top:14px">
+              <div data-el="newrow" class="fold">
+                <div><div data-el="newrow-inner" class="row" style="margin:0 -8px;padding-inline:8px;border-radius:8px">
+                  <span class="who"><span class="avatar partner">A</span>Padaria <span class="pill partner">Ana, agora</span></span>
+                  <span class="num">R$ 23,50</span>
+                </div></div>
+              </div>
+              <div class="row"><span class="who"><span class="avatar me">V</span>Mercado</span><span class="num">R$ 284,10</span></div>
+              <div class="row"><span class="who"><span class="avatar partner">A</span>Farmácia</span><span class="num">R$ 62,40</span></div>
+              <div class="row"><span class="who"><span class="avatar partner">A</span>Conta de luz</span><span class="num">R$ 187,00</span></div>
+            </div>
+            <div data-el="flag" class="fold" style="margin-top:10px">
+              <div><div style="border-radius:10px;background:var(--partner-soft);padding:12px 14px" class="small">
+                <p style="font-weight:500;color:var(--partner)">Ana sinalizou “Mercado”</p>
+                <p class="muted">“Esse não foi R$ 248?”</p>
               </div></div>
             </div>
-            <div class="flex items-center justify-between py-3">
-              <div class="flex items-center gap-3">
-                <span class="w-7 h-7 rounded-full bg-primary-soft text-primary flex items-center justify-center text-xs font-bold">V</span>
-                <span class="text-onsurface">Mercado</span>
-              </div>
-              <span class="tabular-nums text-onsurface">R$ 284,10</span>
-            </div>
-            <div class="flex items-center justify-between py-3">
-              <div class="flex items-center gap-3">
-                <span class="w-7 h-7 rounded-full bg-partner-soft text-partner flex items-center justify-center text-xs font-bold">A</span>
-                <span class="text-onsurface">Farmácia</span>
-              </div>
-              <span class="tabular-nums text-onsurface">R$ 62,40</span>
-            </div>
-            <div class="flex items-center justify-between py-3">
-              <div class="flex items-center gap-3">
-                <span class="w-7 h-7 rounded-full bg-partner-soft text-partner flex items-center justify-center text-xs font-bold">A</span>
-                <span class="text-onsurface">Conta de luz</span>
-              </div>
-              <span class="tabular-nums text-onsurface">R$ 187,00</span>
-            </div>
-          </div>
-          <div data-el="flag" class="fold mt-3">
-            <div><div class="rounded-md bg-partner-soft px-4 py-3 text-sm">
-              <p class="font-medium text-partner">Ana sinalizou “Mercado”</p>
-              <p class="mt-0.5 text-onsurface-variant">“Esse não foi R$ 248?”</p>
-            </div></div>
           </div>
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- DETALHES -->
+  <section class="band" style="padding-top:clamp(64px,9vw,112px)">
+    <div style="padding:0 var(--gutter) 40px" class="reveal">
+      <p class="eyebrow"><b>04</b> / o resto</p>
+      <h2 class="h2" style="margin-top:18px;max-width:720px">O que você precisa. E só isso.</h2>
+    </div>
+    <div class="cells c3">
+      <div class="cell reveal"><svg class="ico" aria-hidden="true"><use href="#i-wallet"/></svg><h3 class="h3">Contas e carteiras</h3><p>Banco, carteira digital e dinheiro vivo no mesmo saldo.</p></div>
+      <div class="cell reveal"><svg class="ico" aria-hidden="true"><use href="#i-card"/></svg><h3 class="h3">Cartões e faturas</h3><p>Fatura montada pelos seus gastos, limite real, parcelas e pagamento parcial.</p></div>
+      <div class="cell reveal"><svg class="ico" aria-hidden="true"><use href="#i-target"/></svg><h3 class="h3">Orçamentos</h3><p>Um limite por categoria, seu ou do casal, e um aviso antes de estourar.</p></div>
+      <div class="cell reveal"><svg class="ico" aria-hidden="true"><use href="#i-repeat"/></svg><h3 class="h3">Recorrentes</h3><p>Aluguel, streaming e salário entram sozinhos todo mês.</p></div>
+      <div class="cell reveal"><svg class="ico" aria-hidden="true"><use href="#i-bell"/></svg><h3 class="h3">Lembretes</h3><p>Fechamento e vencimento da fatura, e um resumo no domingo.</p></div>
+      <div class="cell reveal"><svg class="ico" aria-hidden="true"><use href="#i-offline"/></svg><h3 class="h3">Funciona sem internet</h3><p>Anote no metrô ou na viagem. Sincroniza quando o sinal voltar.</p></div>
     </div>
   </section>
 
   <!-- DEMO -->
-  <section id="demo" class="py-20 sm:py-24 px-4 sm:px-6 bg-surface-low border-y border-line">
-    <div class="mx-auto max-w-6xl">
-      <div class="text-center max-w-2xl mx-auto reveal">
-        <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-onsurface">Veja como é simples.</h2>
-        <p class="mt-4 text-lg text-onsurface-variant">30 segundos de app, do primeiro gasto ao resumo do mês.</p>
+  <section id="demo" class="band pad">
+    <div class="reveal" style="display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px">
+      <div>
+        <p class="eyebrow"><b>05</b> / na prática</p>
+        <h2 class="h2" style="margin-top:18px">Veja como é simples.</h2>
       </div>
-      <div class="mt-12">
-        <div class="reel-frame mx-auto max-w-5xl" id="reel">
-          <video id="reel-video" muted loop playsinline preload="metadata"
-                 poster="assets/video/adoo-reel-poster.jpg"
-                 data-src-wide="assets/video/adoo-reel.mp4" data-poster-wide="assets/video/adoo-reel-poster.jpg"
-                 data-src-tall="assets/video/adoo-reel-vertical.mp4" data-poster-tall="assets/video/adoo-reel-vertical-poster.jpg"
-                 aria-label="Vídeo de demonstração do app Adoo"></video>
-          <button type="button" class="reel-sound" id="reel-sound" aria-pressed="false">
-            <span class="lbl">Ativar som</span>
-          </button>
-        </div>
-      </div>
+      <p class="mono dim">30 s · do primeiro gasto ao resumo do mês</p>
+    </div>
+    <div class="reel-frame" id="reel" style="margin-top:40px">
+      <video id="reel-video" muted loop playsinline preload="metadata"
+             poster="assets/video/adoo-reel-poster.jpg"
+             data-src-wide="assets/video/adoo-reel.mp4" data-poster-wide="assets/video/adoo-reel-poster.jpg"
+             data-src-tall="assets/video/adoo-reel-vertical.mp4" data-poster-tall="assets/video/adoo-reel-vertical-poster.jpg"
+             aria-label="Vídeo de demonstração do app Adoo"></video>
+      <button type="button" class="reel-sound" id="reel-sound" aria-pressed="false"><span class="lbl">Ativar som</span></button>
     </div>
   </section>
 
-  <!-- O QUE MAIS TEM -->
-  <section id="recursos" class="py-20 sm:py-24 px-4 sm:px-6">
-    <div class="mx-auto max-w-6xl">
-      <h2 class="reveal text-3xl sm:text-4xl font-bold tracking-tight text-onsurface">E o que mais você precisa. Só isso.</h2>
-      <div class="mt-10 grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        <div class="reveal">
-          <h3 class="font-semibold text-onsurface">Contas e carteiras</h3>
-          <p class="mt-2 text-sm text-onsurface-variant leading-relaxed">Banco, carteira digital e dinheiro vivo no mesmo saldo.</p>
-        </div>
-        <div class="reveal">
-          <h3 class="font-semibold text-onsurface">Cartões de crédito</h3>
-          <p class="mt-2 text-sm text-onsurface-variant leading-relaxed">Fatura do mês, limite e parcelas em dia.</p>
-        </div>
-        <div class="reveal">
-          <h3 class="font-semibold text-onsurface">Orçamentos</h3>
-          <p class="mt-2 text-sm text-onsurface-variant leading-relaxed">Um limite por categoria e um aviso antes de estourar.</p>
-        </div>
-        <div class="reveal">
-          <h3 class="font-semibold text-onsurface">Funciona sem internet</h3>
-          <p class="mt-2 text-sm text-onsurface-variant leading-relaxed">Anote no metrô ou na viagem. Sincroniza quando voltar o sinal.</p>
-        </div>
-      </div>
+  <!-- LADO A LADO -->
+  <section class="band pad">
+    <div class="reveal">
+      <p class="eyebrow"><b>06</b> / lado a lado</p>
+      <h2 class="h2" style="margin-top:18px;max-width:760px">Por que não uma planilha, ou o app do banco?</h2>
+    </div>
+    <div class="table-wrap reveal">
+      <table class="cmp">
+        <thead>
+          <tr><th scope="col"></th><th scope="col" class="us">Adoo</th><th scope="col">Planilha</th><th scope="col">App do banco</th><th scope="col">Caderninho</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Anotar um gasto em segundos</td><td class="us"><span class="yes">Sim</span></td><td><span class="no">Abrir, achar a linha…</span></td><td><span class="meh">Lança sozinho</span></td><td><span class="yes">Sim</span></td></tr>
+          <tr><td>Todos os bancos num lugar só</td><td class="us"><span class="yes">Sim</span></td><td><span class="yes">Se você digitar tudo</span></td><td><span class="no">Só aquele banco</span></td><td><span class="yes">Sim</span></td></tr>
+          <tr><td>Conta do casal, cada um no seu celular</td><td class="us"><span class="yes">Sim</span></td><td><span class="meh">Compartilhando o arquivo</span></td><td><span class="no">Não</span></td><td><span class="no">Não</span></td></tr>
+          <tr><td>Lê notificações e importa CSV/OFX</td><td class="us"><span class="yes">No Pro</span></td><td><span class="meh">Importa, mas você organiza</span></td><td><span class="no">Não</span></td><td><span class="no">Não</span></td></tr>
+          <tr><td>Fatura do cartão antes de fechar</td><td class="us"><span class="yes">Sim</span></td><td><span class="meh">Com fórmula</span></td><td><span class="yes">Só daquele cartão</span></td><td><span class="no">Não</span></td></tr>
+          <tr><td>Aviso antes de estourar o orçamento</td><td class="us"><span class="yes">Sim</span></td><td><span class="no">Não</span></td><td><span class="no">Não</span></td><td><span class="no">Não</span></td></tr>
+        </tbody>
+      </table>
     </div>
   </section>
 
   <!-- DEPOIMENTOS -->
-  <section class="py-20 sm:py-24 px-4 sm:px-6 bg-surface-low border-y border-line">
-    <div class="mx-auto max-w-6xl">
-      <h2 class="reveal text-3xl sm:text-4xl font-bold tracking-tight text-onsurface text-center">Quem usa, conta.</h2>
-      <div class="mt-12 grid md:grid-cols-3 gap-6">
-        <figure class="reveal rounded-xl bordered bg-surface p-6">
-          <blockquote class="text-onsurface leading-relaxed">"A sincronização de contas compartilhadas com meu marido mudou completamente como organizamos as finanças da casa."</blockquote>
-          <figcaption class="mt-4 text-sm font-medium text-onsurface-variant">Camila S.</figcaption>
-        </figure>
-        <figure class="reveal rounded-xl bordered bg-surface p-6">
-          <blockquote class="text-onsurface leading-relaxed">"Finalmente um app financeiro sem excesso de cores e gamificação."</blockquote>
-          <figcaption class="mt-4 text-sm font-medium text-onsurface-variant">Rafael M.</figcaption>
-        </figure>
-        <figure class="reveal rounded-xl bordered bg-surface p-6">
-          <blockquote class="text-onsurface leading-relaxed">"Funciona offline perfeitamente. Já usei em viagens sem sinal e nunca perdi um lançamento."</blockquote>
-          <figcaption class="mt-4 text-sm font-medium text-onsurface-variant">Diego T.</figcaption>
-        </figure>
-      </div>
+  <section class="band" style="padding-top:clamp(64px,9vw,112px)">
+    <div style="padding:0 var(--gutter) 40px" class="reveal">
+      <p class="eyebrow"><b>07</b> / quem usa</p>
+      <h2 class="h2" style="margin-top:18px">Quem usa, conta.</h2>
+    </div>
+    <div class="quotes">
+      <figure class="quote reveal">
+        <blockquote>“A conta compartilhada com meu marido mudou completamente como organizamos as finanças da casa.”</blockquote>
+        <figcaption><span class="avatar partner">C</span>Camila S.</figcaption>
+      </figure>
+      <figure class="quote reveal">
+        <blockquote>“Finalmente um app financeiro sem excesso de cores e gamificação.”</blockquote>
+        <figcaption><span class="avatar me">R</span>Rafael M.</figcaption>
+      </figure>
+      <figure class="quote reveal">
+        <blockquote>“Funciona offline perfeitamente. Já usei em viagens sem sinal e nunca perdi um lançamento.”</blockquote>
+        <figcaption><span class="avatar me">D</span>Diego T.</figcaption>
+      </figure>
     </div>
   </section>
 
   <!-- PLANOS -->
-  <section id="planos" class="py-20 sm:py-24 px-4 sm:px-6">
-    <div class="mx-auto max-w-6xl">
-      <div class="text-center max-w-2xl mx-auto reveal">
-        <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-onsurface">Comece de graça.</h2>
-        <p class="mt-4 text-lg text-onsurface-variant">Assine o Pro quando quiser dividir com seu par.</p>
+  <section id="planos" class="band pad">
+    <div class="reveal">
+      <p class="eyebrow"><b>08</b> / planos</p>
+      <h2 class="h2" style="margin-top:18px">Comece de graça.</h2>
+      <p class="lead" style="margin-top:14px">Assine o Pro quando quiser dividir com seu par ou automatizar os lançamentos.</p>
+    </div>
+    <div class="plans">
+      <div class="plan reveal">
+        <div class="plan-top"><h3 class="h3">Grátis</h3><span class="mono dim">para criar o hábito</span></div>
+        <p class="price num">R$ 0</p>
+        <ul>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>1 conta bancária e 1 cartão</span></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>3 categorias personalizadas</span></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Orçamentos e resumo do mês</span></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Lançamentos recorrentes</span></li>
+        </ul>
+        <a href="https://play.google.com/store/apps/details?id=br.com.jung.gestorfinanceiro" class="btn btn-ghost">Começar grátis</a>
       </div>
-
-      <div class="mt-12 grid sm:grid-cols-2 gap-6 max-w-3xl mx-auto">
-        <div class="reveal rounded-xl bordered bg-surface p-8 flex flex-col">
-          <h3 class="text-lg font-semibold text-onsurface">Grátis</h3>
-          <p class="mt-2 text-sm text-onsurface-variant">Para criar o hábito de anotar.</p>
-          <p class="mt-6 text-4xl font-bold tracking-tight text-onsurface">R$ 0</p>
-          <ul class="mt-6 space-y-3 text-sm text-onsurface-variant flex-1">
-            <li class="flex gap-2"><span class="text-primary">✓</span> 1 conta bancária</li>
-            <li class="flex gap-2"><span class="text-primary">✓</span> 1 cartão de crédito</li>
-            <li class="flex gap-2"><span class="text-primary">✓</span> 3 categorias personalizadas</li>
-            <li class="flex gap-2"><span class="text-primary">✓</span> Orçamentos e resumo do mês</li>
-          </ul>
-          <a href="https://play.google.com/store/apps/details?id=br.com.jung.gestorfinanceiro" class="mt-8 inline-flex items-center justify-center rounded-lg bordered text-onsurface font-semibold px-6 py-3 hover:text-primary transition-colors">Começar grátis</a>
-        </div>
-
-        <div class="reveal relative rounded-xl border-2 border-[var(--primary)] bg-surface p-8 flex flex-col">
-          <span class="absolute -top-3 left-8 rounded-full bg-primary text-onprimary text-xs font-semibold px-3 py-1">Para casais</span>
-          <h3 class="text-lg font-semibold text-onsurface">Adoo Pro</h3>
-          <p class="mt-2 text-sm text-onsurface-variant">Para organizar a dois, sem limites.</p>
-          <p class="mt-6 text-4xl font-bold tracking-tight text-onsurface tabular-nums">R$ 14,99<span class="text-base font-normal text-onsurface-variant">/mês</span></p>
-          <ul class="mt-6 space-y-3 text-sm text-onsurface-variant flex-1">
-            <li class="flex gap-2"><span class="text-primary">✓</span> <strong class="text-onsurface font-medium">Conta conjunta com seu par</strong></li>
-            <li class="flex gap-2"><span class="text-primary">✓</span> Contas e cartões ilimitados</li>
-            <li class="flex gap-2"><span class="text-primary">✓</span> Categorias ilimitadas</li>
-            <li class="flex gap-2"><span class="text-primary">✓</span> Sem anúncios</li>
-            <li class="flex gap-2"><span class="text-primary">✓</span> Lançamentos a partir das notificações do banco</li>
-            <li class="flex gap-2"><span class="text-primary">✓</span> Importação de extratos em CSV</li>
-          </ul>
-          <a href="https://play.google.com/store/apps/details?id=br.com.jung.gestorfinanceiro" class="mt-8 inline-flex items-center justify-center rounded-lg bg-primary text-onprimary font-semibold px-6 py-3 hover:opacity-90 transition-opacity">Assinar o Pro</a>
-        </div>
+      <div class="plan pro reveal">
+        <div class="plan-top"><h3 class="h3">Adoo Pro</h3><span class="pill accent">para casais</span></div>
+        <p class="price num">R$ 14,99<small> /mês</small></p>
+        <ul>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span><strong>Conta conjunta com seu par</strong></span></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Lançamentos a partir das notificações do banco</span></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Importação de extratos CSV e OFX</span></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Contas, cartões e categorias ilimitados</span></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Sem anúncios</span></li>
+        </ul>
+        <a href="https://play.google.com/store/apps/details?id=br.com.jung.gestorfinanceiro" class="btn btn-accent">Assinar o Pro</a>
       </div>
     </div>
   </section>
 
   <!-- FAQ -->
-  <section id="faq" class="py-20 sm:py-24 px-4 sm:px-6 bg-surface-low border-y border-line">
-    <div class="mx-auto max-w-3xl">
-      <h2 class="reveal text-3xl sm:text-4xl font-bold tracking-tight text-onsurface text-center">Dúvidas</h2>
-
-      <div class="mt-10 space-y-3" itemscope itemtype="https://schema.org/FAQPage">
-
-        <details class="rounded-xl bordered bg-surface p-6" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
-          <summary class="flex items-center justify-between gap-4 cursor-pointer font-semibold text-onsurface" itemprop="name">
-            Preciso anotar tudo na mão?
-            <svg class="chev w-4 h-4 flex-shrink-0 text-onsurface-variant" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
-          </summary>
-          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
-            <p class="pt-3 text-sm text-onsurface-variant leading-relaxed" itemprop="text">Não. No Adoo Pro, o app entende as notificações de compra do seu banco e transforma cada uma em lançamento, e também importa extratos em CSV. Você confere antes de salvar. E quando anotar na mão, leva poucos segundos e ajuda a perceber cada gasto.</p>
-          </div>
+  <section id="faq" class="band pad">
+    <div class="split">
+      <div class="reveal">
+        <p class="eyebrow"><b>09</b> / dúvidas</p>
+        <h2 class="h2" style="margin-top:18px">Perguntas frequentes.</h2>
+        <p class="body" style="margin-top:14px">Outra dúvida? <a href="mailto:contato@adoo.app" class="link-arrow" style="display:inline-flex">Fale com a gente <span>→</span></a></p>
+      </div>
+      <div class="faq reveal" itemscope itemtype="https://schema.org/FAQPage">
+        <details itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary><span itemprop="name">Preciso anotar tudo na mão?</span><span class="plus" aria-hidden="true"></span></summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer"><p itemprop="text">Não. No Adoo Pro, o app entende as notificações de compra do seu banco e transforma cada uma em lançamento, e também importa extratos em CSV e OFX. Você confere antes de salvar. E quando anotar na mão, leva poucos segundos e ajuda a perceber cada gasto.</p></div>
         </details>
-
-        <details class="rounded-xl bordered bg-surface p-6" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
-          <summary class="flex items-center justify-between gap-4 cursor-pointer font-semibold text-onsurface" itemprop="name">
-            Como funciona a conta conjunta?
-            <svg class="chev w-4 h-4 flex-shrink-0 text-onsurface-variant" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
-          </summary>
-          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
-            <p class="pt-3 text-sm text-onsurface-variant leading-relaxed" itemprop="text">No Adoo Pro, você convida seu par com um código ou QR. Depois de aceitar, os dois compartilham transações, contas e orçamentos, cada um no seu celular. Dá para desvincular a qualquer momento.</p>
-          </div>
+        <details itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary><span itemprop="name">Como funciona a conta conjunta?</span><span class="plus" aria-hidden="true"></span></summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer"><p itemprop="text">No Adoo Pro, você convida seu par com um código ou QR. Depois de aceitar, os dois compartilham transações, contas e orçamentos, cada um no seu celular. Dá para desvincular a qualquer momento.</p></div>
         </details>
-
-        <details class="rounded-xl bordered bg-surface p-6" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
-          <summary class="flex items-center justify-between gap-4 cursor-pointer font-semibold text-onsurface" itemprop="name">
-            Funciona sem internet?
-            <svg class="chev w-4 h-4 flex-shrink-0 text-onsurface-variant" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
-          </summary>
-          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
-            <p class="pt-3 text-sm text-onsurface-variant leading-relaxed" itemprop="text">Sim. Você anota normalmente e tudo sincroniza quando a conexão voltar.</p>
-          </div>
+        <details itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary><span itemprop="name">Funciona sem internet?</span><span class="plus" aria-hidden="true"></span></summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer"><p itemprop="text">Sim. Você anota normalmente e tudo sincroniza quando a conexão voltar.</p></div>
         </details>
-
-        <details class="rounded-xl bordered bg-surface p-6" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
-          <summary class="flex items-center justify-between gap-4 cursor-pointer font-semibold text-onsurface" itemprop="name">
-            Meus dados estão seguros?
-            <svg class="chev w-4 h-4 flex-shrink-0 text-onsurface-variant" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
-          </summary>
-          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
-            <p class="pt-3 text-sm text-onsurface-variant leading-relaxed" itemprop="text">Sim. Você entra com e-mail ou Google, e só você (e o seu par, se vocês vincularem as contas) tem acesso aos seus dados.</p>
-          </div>
+        <details itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary><span itemprop="name">Meus dados estão seguros?</span><span class="plus" aria-hidden="true"></span></summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer"><p itemprop="text">Sim. Você entra com e-mail ou Google, e só você (e o seu par, se vocês vincularem as contas) tem acesso aos seus dados.</p></div>
         </details>
-
-        <details class="rounded-xl bordered bg-surface p-6" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
-          <summary class="flex items-center justify-between gap-4 cursor-pointer font-semibold text-onsurface" itemprop="name">
-            Posso cancelar quando quiser?
-            <svg class="chev w-4 h-4 flex-shrink-0 text-onsurface-variant" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
-          </summary>
-          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
-            <p class="pt-3 text-sm text-onsurface-variant leading-relaxed" itemprop="text">Sim. Você cancela o Adoo Pro direto no app, sem burocracia.</p>
-          </div>
+        <details itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary><span itemprop="name">Posso cancelar quando quiser?</span><span class="plus" aria-hidden="true"></span></summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer"><p itemprop="text">Sim. Você cancela o Adoo Pro direto no app, sem burocracia.</p></div>
         </details>
-
       </div>
     </div>
   </section>
 
-  <!-- DOWNLOAD -->
-  <section id="download" class="py-20 sm:py-28 px-4 sm:px-6">
-    <div class="reveal mx-auto max-w-3xl text-center">
-      <img src="icon.png" alt="Ícone do Adoo" width="64" height="64" class="w-16 h-16 mx-auto rounded-2xl" />
-      <h2 class="mt-6 text-3xl sm:text-4xl font-bold tracking-tight text-onsurface">Comece a anotar hoje.</h2>
-      <p class="mt-4 text-lg text-onsurface-variant">O primeiro gasto leva menos de 10 segundos.</p>
-      <div class="mt-8 flex flex-wrap items-center justify-center gap-4">
-        <a href="https://play.google.com/store/apps/details?id=br.com.jung.gestorfinanceiro" aria-label="Baixar na Google Play" class="inline-flex items-center gap-3 rounded-lg bordered bg-surface px-5 py-3 hover:border-[var(--primary)] transition-colors">
-          <svg class="w-6 h-6 text-onsurface" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20.5v-17c0-.6.32-1.15.83-1.44l10.36 9.44-10.36 9.44a1.63 1.63 0 0 1-.83-1.44zM14.87 12l2.51-2.28 3.31 1.91c.85.49.85 1.66 0 2.15l-3.31 1.91L14.87 12zM4.7 1.7l9.4 8.55 2.35-2.14L6.05 1.02c-.35-.2-.86-.13-1.35.68zm0 20.6c.49.81 1 .88 1.35.68l10.4-7.09-2.35-2.14L4.7 22.3z"/></svg>
-          <span class="text-left text-sm">
-            <span class="block text-xs text-onsurface-variant">Disponível no</span>
-            <span class="block font-semibold text-onsurface">Google Play</span>
-          </span>
+  <!-- COMEÇAR -->
+  <section id="comecar" class="band pad">
+    <div class="final reveal">
+      <p class="eyebrow"><b>10</b> / começar</p>
+      <h2 class="h2" style="margin-top:18px">Comece a anotar hoje.</h2>
+      <p class="lead" style="margin:16px auto 0;max-width:520px">O primeiro gasto leva menos de 10 segundos.</p>
+      <div class="hero-cta">
+        <a href="https://play.google.com/store/apps/details?id=br.com.jung.gestorfinanceiro" class="btn btn-primary">
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-play"/></svg>
+          Baixar grátis no Google Play
         </a>
       </div>
     </div>
+    <ol class="steps">
+      <li class="step reveal"><span class="n">01</span><h3 class="h3">Baixe o Adoo</h3><p>Grátis na Google Play. Entre com e-mail ou Google.</p></li>
+      <li class="step reveal"><span class="n">02</span><h3 class="h3">Cadastre sua conta</h3><p>A conta do banco onde o dinheiro entra. O cartão é opcional.</p></li>
+      <li class="step reveal"><span class="n">03</span><h3 class="h3">Anote o primeiro gasto</h3><p>Valor, categoria, salvar. Pronto, o mês começou.</p></li>
+    </ol>
   </section>
 
-</main>
+  <!-- RODAPÉ -->
+  <footer class="band pad-sm">
+    <div class="foot">
+      <a href="#main" class="brand"><img src="icon.png" alt="" width="26" height="26" />Adoo</a>
+      <nav aria-label="Rodapé">
+        <a href="https://luishenriquejung.github.io/gestor-financeiro-politicas/#privacidade">Privacidade</a>
+        <a href="https://luishenriquejung.github.io/gestor-financeiro-politicas/#termos">Termos</a>
+        <a href="mailto:contato@adoo.app">Contato</a>
+      </nav>
+      <p class="mono dim">© <span id="year"></span> Adoo</p>
+    </div>
+  </footer>
 
-<!-- FOOTER -->
-<footer class="border-t border-line px-4 sm:px-6 py-10">
-  <div class="mx-auto max-w-6xl flex flex-col sm:flex-row items-center justify-between gap-6">
-    <div class="flex items-center gap-2 font-bold text-onsurface">
-      <img src="icon.png" alt="Ícone do Adoo" width="28" height="28" class="w-7 h-7 rounded-md" />
-      Adoo
-    </div>
-    <div class="flex items-center gap-6 text-sm text-onsurface-variant">
-      <a href="https://luishenriquejung.github.io/gestor-financeiro-politicas/#privacidade" class="hover:text-primary transition-colors">Privacidade</a>
-      <a href="https://luishenriquejung.github.io/gestor-financeiro-politicas/#termos" class="hover:text-primary transition-colors">Termos</a>
-      <a href="mailto:contato@adoo.app" class="hover:text-primary transition-colors">Contato</a>
-    </div>
-    <p class="text-sm text-onsurface-variant">© <span id="year"></span> Adoo.</p>
-  </div>
-</footer>
+</div>
+</main>
 
 <script>
   document.getElementById('year').textContent = new Date().getFullYear();
-
-  const root = document.documentElement;
-  const sun = document.getElementById('icon-sun');
-  const moon = document.getElementById('icon-moon');
-
-  function syncIcons() {
-    const dark = root.classList.contains('dark');
-    sun.classList.toggle('hidden', !dark);
-    moon.classList.toggle('hidden', dark);
-  }
-  syncIcons();
-
-  document.getElementById('theme-toggle').addEventListener('click', () => {
-    const dark = root.classList.toggle('dark');
-    try { localStorage.setItem('adoo-theme', dark ? 'dark' : 'light'); } catch (e) {}
-    syncIcons();
-  });
+  (function () {
+    var root = document.documentElement, sun = document.getElementById('icon-sun'), moon = document.getElementById('icon-moon');
+    function sync() { var d = root.classList.contains('dark'); sun.hidden = !d; moon.hidden = d; }
+    sync();
+    document.getElementById('theme-toggle').addEventListener('click', function () {
+      var d = root.classList.toggle('dark');
+      try { localStorage.setItem('adoo-theme', d ? 'dark' : 'light'); } catch (e) {}
+      sync();
+    });
+  })();
 </script>
 <script src="assets/js/main.js" defer></script>
-
 </body>
 </html>
